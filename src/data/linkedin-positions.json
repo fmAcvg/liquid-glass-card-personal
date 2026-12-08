@@ -1,0 +1,39 @@
+{
+  "paging": {
+    "start": 0,
+    "count": 10,
+    "links": [],
+    "total": 1
+  },
+  "elements": [
+    {
+      "snapshotData": [
+        {
+          "Finished On": "",
+          "Title": "Semantic Search & Knowledge Graphs – AI Engineering | Practical Rotation 1",
+          "Company Name": "SAP",
+          "Description": "Working in SAP’s Knowledge Graph Platform department on improving the semantic search capabilities of an AI agent using the Enterprise Knowledge Graph (EKG).  Focus on embedding-based retrieval, search quality evaluation, and benchmarking semantic search against traditional keyword-based approaches (BM25) to improve the agent’s ability to retrieve relevant information",
+          "Location": "",
+          "Started On": "Oct 2026"
+        },
+        {
+          "Finished On": "",
+          "Title": "STAR Student | B.Sc. Computer Science",
+          "Company Name": "SAP",
+          "Description": "",
+          "Location": "Вальдорф",
+          "Started On": "Sep 2026"
+        },
+        {
+          "Finished On": "Jun 2026",
+          "Title": "Schüler",
+          "Company Name": "Ernst-Abbe-Gymnasium",
+          "Description": "",
+          "Location": "Айзенах",
+          "Started On": "Aug 2014"
+        }
+      ],
+      "snapshotDomain": "POSITIONS"
+    }
+  ]
+}
