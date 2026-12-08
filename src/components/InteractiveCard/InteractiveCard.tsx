@@ -1,74 +1,75 @@
 import React from 'react'
-import { motion, useReducedMotion, useMotionValue, useSpring } from 'framer-motion'
-import './InteractiveCard.css'
+import { motion, useReducedMotion, useSpring } from 'framer-motion'
 
-export type CardProps = {
-  title?: string
+export default function InteractiveCard({ children, className, labelledBy }: {
   children: React.ReactNode
-  onClick?: () => void
-  className?: string
-}
-
-export default function InteractiveCard({ children, onClick, className }: CardProps) {
+  className: string
+  labelledBy: string
+}) {
   const reduce = useReducedMotion()
-  const rx = useSpring(useMotionValue(0), { stiffness: 200, damping: 18, mass: 0.5 })
-  const ry = useSpring(useMotionValue(0), { stiffness: 200, damping: 18, mass: 0.5 })
+  const ref = React.useRef<HTMLElement>(null)
+  const rotateX = useSpring(0, { stiffness: 180, damping: 22 })
+  const rotateY = useSpring(0, { stiffness: 180, damping: 22 })
+  const lightX = useSpring(50, { stiffness: 130, damping: 24 })
+  const lightY = useSpring(30, { stiffness: 130, damping: 24 })
 
-  function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
-    if (reduce) return
-    const rect = e.currentTarget.getBoundingClientRect()
-    const px = (e.clientX - rect.left) / rect.width - 0.5
-    const py = (e.clientY - rect.top) / rect.height - 0.5
-    rx.set(py * -6)
-    ry.set(px * 6)
-    const hx = ((px + 0.5) * 100).toFixed(2)
-    const hy = ((py + 0.5) * 100).toFixed(2)
-    e.currentTarget.style.setProperty('--glx', `${hx}%`)
-    e.currentTarget.style.setProperty('--gly', `${hy}%`)
-    e.currentTarget.style.setProperty('--mx', `${hx}%`)
-    e.currentTarget.style.setProperty('--my', `${hy}%`)
-    e.currentTarget.style.setProperty('box-shadow', `0 24px 60px rgba(0,0,0,0.18), 0 0 60px rgba(59,130,246,0.08)`)
+  React.useEffect(() => {
+    const element = ref.current
+    if (!element) return
+    const stopX = lightX.on('change', value => element.style.setProperty('--glx', `${value}%`))
+    const stopY = lightY.on('change', value => element.style.setProperty('--gly', `${value}%`))
+    return () => { stopX(); stopY() }
+  }, [lightX, lightY])
+
+  React.useEffect(() => {
+    if (reduce) {
+      rotateX.jump(0)
+      rotateY.jump(0)
+    }
+  }, [reduce, rotateX, rotateY])
+
+  function move(event: React.PointerEvent<HTMLElement>) {
+    if (reduce || event.pointerType !== 'mouse') return
+    const rect = event.currentTarget.getBoundingClientRect()
+    const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width))
+    const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height))
+    rotateX.set((.5 - y) * 7)
+    rotateY.set((x - .5) * 7)
+    lightX.set(x * 100)
+    lightY.set(y * 100)
   }
 
-  function onEnter(e: React.PointerEvent<HTMLDivElement>) {
-    const r = e.currentTarget.getBoundingClientRect()
-    const center = { x: r.left + r.width / 2, y: r.top + r.height / 2 }
-    const evt = new CustomEvent('cardHover', { detail: { x: center.x, y: center.y, active: true } })
-    window.dispatchEvent(evt)
-  }
-
-  function onLeave() {
-    rx.set(0)
-    ry.set(0)
-    ;(document.activeElement as HTMLElement | null)?.blur?.()
-    const evt = new CustomEvent('cardHover', { detail: { active: false } })
-    window.dispatchEvent(evt)
+  function reset() {
+    rotateX.set(0)
+    rotateY.set(0)
+    lightX.set(50)
+    lightY.set(30)
   }
 
   return (
-    <motion.div
-      className={`group relative glass rounded-3xl p-5 md:p-6 lg:p-6 w-full h-full flex flex-col items-center justify-center text-neutral-900/90 will-change-transform transition-all duration-200 hover:brightness-[1.03] ${onClick ? 'cursor-pointer' : ''} ${className ?? ''}`}
-      style={{ rotateX: rx as unknown as number, rotateY: ry as unknown as number }}
-      onPointerMove={onPointerMove}
-      onPointerLeave={onLeave}
-      onPointerEnter={onEnter}
-      onClick={onClick}
-      whileHover={{ scale: 1.01 }}
-      whileTap={{ scale: 0.997 }}
-      transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+    <motion.section
+      ref={ref}
+      className={`glass ${className}`}
+      aria-labelledby={labelledBy}
+      style={{ rotateX, rotateY, transformPerspective: 1100 }}
+      onPointerMove={move}
+      onPointerLeave={reset}
+      onPointerCancel={reset}
+      initial={reduce ? false : 'hidden'}
+      whileInView="visible"
+      viewport={{ once: true, amount: .12 }}
+      variants={{
+        hidden: { opacity: 0, y: 22, scale: .985 },
+        visible: { opacity: 1, y: 0, scale: 1, transition: {
+          duration: reduce ? 0 : .65,
+          ease: [.22, 1, .36, 1],
+          delay: reduce ? 0 : className === 'contact-card' ? .12 : className === 'experience-card' ? .06 : 0,
+          staggerChildren: reduce ? 0 : .085,
+          delayChildren: reduce ? 0 : .15,
+        } },
+      }}
     >
-      {/* subtle green-grey glow that follows pointer */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-0"
-        style={{
-          background:
-            'radial-gradient(220px 160px at var(--mx,50%) var(--my,50%), rgba(125, 153, 138, 0.12), rgba(125,153,138,0) 65%)'
-        }}
-      />
-      <div className="text-base leading-relaxed relative z-10">{children}</div>
-    </motion.div>
+      {children}
+    </motion.section>
   )
 }
-
-
